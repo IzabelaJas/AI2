@@ -1,0 +1,644 @@
+package photo;
+
+import java.util.Arrays;
+import photoadventure.GuiBridge;
+
+global GuiBridge gui;
+
+////////////////////////////////////////////////////////////////////
+// TYPY - cala wiedza przedmiotowa (tresci pytan, odpowiedzi, zadan)
+////////////////////////////////////////////////////////////////////
+
+declare enum ChoiceType
+    RADIO("RadioButton"), CHECK("CheckBox");
+    fullName : String;
+end
+
+declare enum Topic
+    START("Czy mam dziś ochotę fotografować?"),
+    PHOTO_RELATED("Czy chcę zrobić dziś coś związanego z fotografią?"),
+    MENTALLY_ACTIVE("Czy czuję się dziś aktywny umysłowo?"),
+    INSPIRATION("Czy chcę znaleźć inspirację w sobie?"),
+    SOCIAL("Czy mam dziś ochotę na towarzystwo?"),
+    MYSELF("Czy chcę fotografować siebie?"),
+    SOMEONE_ELSE("Czy chcę, żeby ktoś inny zrobił mi zdjęcie?"),
+    ARTISTIC("Czy czuję się dziś artystycznie?"),
+    CONF_PICTURE("Czy to dlatego, że brakuje mi pewności siebie przy robieniu mi zdjęć?"),
+    MORE_CONFIDENT("Czy chcę być bardziej pewny siebie?"),
+    CONF_NUDGE("Twój brak pewności siebie powstrzymuje Cię przed spełnianiem marzeń. Popracujmy nad tym!"),
+    CONF_AREA("Czy chcę mieć więcej pewności w sobie samym, czy w swojej fotografii?"),
+    SCARED_OF("Czego boję się bardziej: fotografowania obcych ludzi czy tego, co inni myślą o mojej fotografii?"),
+    OPINION_FEAR("Czy to dlatego, że dzielenie się zdjęciami mnie przeraża, czy z powodu braku lajków?"),
+    HEAD_FIRST("Czy chcę skoczyć na główkę?"),
+    CONVERSE("Czy chcę rozmawiać z fotografowanymi osobami?"),
+    DISTANCE("Czy chcę być bliżej, czy dalej od fotografowanych osób?"),
+    NEXT_STEP("Czy jestem gotowy na kolejny krok?"),
+    WHERE_WHAT("Wybierz: gdzie fotografować czy co fotografować?"),
+    LEAVE_HOME("Czy chcę wyjść z domu?"),
+    CLOSE_TO_HOME("Czy chcę podróżować blisko domu?"),
+    WALKING("Czy chcę zostać w zasięgu spaceru?"),
+    OVERSEAS("Czy chcę wyjechać za granicę?"),
+    OBJECTS("Czy chcę fotografować przedmioty?"),
+    CHALLENGE("Czy jestem gotowy na wyzwanie?"),
+    OPPOSITE_TOPIC("Wybierz jeden temat, w którym zrobisz odwrotnie niż zwykle:"),
+    FAR_DISTANCE("Czy zwykle fotografuję z daleka?"),
+    RETRO("Czy czuję się dziś retro?"),
+    PATIENT("Czy jestem cierpliwy?"),
+    SHOOT_TOPIC("Wybierz jeden temat do fotografowania:"),
+    JUXTAPOSITION("Zestawienia - wybierz (możesz kilka):"),
+    COMPOSITION_OR_SHAPES("Czy chcę skupić się na kompozycji, czy na fotografowaniu kształtów?"),
+    TRADITIONAL("Czy chcę fotografować w tradycyjnych kompozycjach?"),
+    FACE_OR_BODY("Wybierz: twarz czy ciało?");
+    fullName : String;
+end
+
+declare enum Assignment
+    ASK_FRIEND("Poproś przyjaciela, partnera lub kogoś z rodziny o zrobienie Ci portretów."),
+    SHADOW("Sfotografuj własny cień."),
+    MIRROR_SELFIE("Zrób selfie w lustrze."),
+    LOW_RISK_LIST("Zrób listę mało ryzykownych rzeczy, które Cię przerażają. Rób jedną dziennie."),
+    POST_LOVED("Wrzucaj zdjęcia, które TY kochasz. Jeśli Ty je kochasz, inni też je pokochają."),
+    DELETE_INSTAGRAM("Usuń Instagrama, żeby uniknąć zazdrości i porównywania się z innymi fotografami."),
+    ASK_STRANGERS("Poproś obcych o zgodę na portret. Pytaj, aż 10 osób powie „tak”."),
+    USE_FLASH("Użyj lampy błyskowej. Zobaczysz, że ludzie wcale się tym nie przejmują."),
+    VIDEO_TECHNIQUE("Technika wideo: 1. Udawaj, że nagrywasz film. 2. Podejdź bliżej do obiektu. 3. Zrób zdjęcie."),
+    FISHING_TECHNIQUE("Technika wędkarza: 1. Wybierz scenę. 2. Poczekaj, aż obiekt wejdzie w kadr. 3. Zrób zdjęcie."),
+    TEN_NOS("Spróbuj, żeby 10 osób odmówiło Ci pozowania do zdjęcia."),
+    WORKSHOP("Pokonaj swoje lęki i poznaj nowych ludzi - weź udział w warsztatach fotograficznych."),
+    HOW_LONG("Sprawdź, jak długo możesz fotografować jedną osobę, zanim sobie pójdzie."),
+    GOOD_JOB("Dobra robota, że tu dotarłeś! Pracuj dalej, aż poczujesz się gotowy na kolejny krok."),
+    CAMERA_BAG("Sfotografuj to, co masz w torbie na aparat."),
+    LOVED_ONES("Zrób sesję zdjęciową swoim bliskim w domu."),
+    FIVE_BLOCKS("Fotografuj w promieniu 5 przecznic od domu."),
+    BIG_CITY("Pojedź fotografować do najbliższego dużego miasta."),
+    INTERNATIONAL("Zaplanuj międzynarodową przygodę fotograficzną."),
+    OUTSIDE_STATE("Pojedź fotografować poza swoje województwo (road trip)."),
+    PREFOCUS("Ustaw ostrość obiektywu na 0,7 m (3 stopy) i fotografuj tylko z tej odległości przez miesiąc."),
+    MACRO("Fotografuj dziś tylko w trybie makro."),
+    NIGHT_SHOOT("Jeśli zwykle fotografujesz w dzień, fotografuj w nocy."),
+    COLOR_SWAP("Jeśli zwykle fotografujesz w czerni i bieli, fotografuj w kolorze (i odwrotnie)."),
+    DISPOSABLE("Użyj aparatu jednorazowego."),
+    INSTAX("Użyj Fujifilm Instax."),
+    PHONE_ONLY("Fotografuj dziś tylko telefonem."),
+    JUX_EMOTIONS("Zestawienie emocji: sfotografuj dwie przeciwstawne emocje w jednym kadrze."),
+    JUX_PHYSICAL("Zestawienie fizyczne: sfotografuj kontrast, np. duże i małe albo młode i stare."),
+    JUX_COLORS("Zestawienie kolorów: sfotografuj kontrastujące ze sobą kolory."),
+    RULE_OF_THIRDS("Fotografuj z zasadą trójpodziału."),
+    FIBONACCI("Fotografuj ze spiralą Fibonacciego."),
+    GOLDEN_RECT("Fotografuj ze złotym prostokątem."),
+    CENTER_EYE("Fotografuj z okiem na środku kadru."),
+    HIGH_LOW_ANGLE("Fotografuj z wysokiego i niskiego kąta."),
+    DUTCH_ANGLE("Fotografuj z przechylonym horyzontem (dutch angle)."),
+    SQUARES("Fotografuj kwadraty."),
+    TRIANGLES("Fotografuj trójkąty."),
+    CIRCLES("Fotografuj koła."),
+    FACES("Fotografuj dziś tylko mimikę twarzy."),
+    BODIES("Fotografuj dziś tylko gesty ciała."),
+    CROSS_POLLINATE("Połącz swoje zainteresowania z muzyką, rysowaniem, pisaniem lub innymi hobby."),
+    WALK_NO_PHOTOS("Przejdź się wokół bloku. Tylko się rozglądaj i nie rób żadnych zdjęć."),
+    MASTERS("Studiuj mistrzów fotografii: Josefa Koudelkę, Henriego Cartier-Bressona i Richarda Avedona."),
+    EXHIBITION("Zrób małą wystawę swoich zdjęć w lokalnej kawiarni albo u siebie w domu."),
+    YOUTUBE_VIDEO("Zrób film i wrzuć go na YouTube."),
+    BLOG("Pracuj nad swoim blogiem lub stroną internetową."),
+    PHOTOBOOK("Wydaj własnym nakładem fotoksiążkę lub zin. Rozdaj kopie znajomym i rodzinie, udostępnij darmowy ebook."),
+    SLIDESHOW("Zrób wideo-pokaz slajdów ze swoich zdjęć.");
+    fullName : String;
+end
+
+declare Question
+    topic : Topic
+    options : java.util.List
+    defaultOption : String
+    choiceType : ChoiceType
+end
+
+declare Answer
+    topic : Topic
+    value : String
+end
+
+declare Recommendation
+    assignment : Assignment
+end
+
+rule "Start: pierwsze pytanie"
+when
+then
+    gui.ask(new Question(Topic.START, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Ochota -> Tak"
+when
+    Answer(topic == Topic.START, value == "Tak")
+then
+    gui.ask(new Question(Topic.MYSELF, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Ochota -> Nie"
+when
+    Answer(topic == Topic.START, value == "Nie")
+then
+    gui.ask(new Question(Topic.PHOTO_RELATED, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Coś z fotografią -> Tak"
+when
+    Answer(topic == Topic.PHOTO_RELATED, value == "Tak")
+then
+    gui.ask(new Question(Topic.INSPIRATION, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Coś z fotografią -> Nie"
+when
+    Answer(topic == Topic.PHOTO_RELATED, value == "Nie")
+then
+    gui.ask(new Question(Topic.MENTALLY_ACTIVE, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Aktywność umysłowa -> Tak"
+when
+    Answer(topic == Topic.MENTALLY_ACTIVE, value == "Tak")
+then
+    insert(new Recommendation(Assignment.CROSS_POLLINATE));
+end
+
+rule "Aktywność umysłowa -> Nie"
+when
+    Answer(topic == Topic.MENTALLY_ACTIVE, value == "Nie")
+then
+    insert(new Recommendation(Assignment.WALK_NO_PHOTOS));
+end
+
+rule "Inspiracja -> Tak"
+when
+    Answer(topic == Topic.INSPIRATION, value == "Tak")
+then
+    gui.ask(new Question(Topic.SOCIAL, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Inspiracja -> Nie"
+when
+    Answer(topic == Topic.INSPIRATION, value == "Nie")
+then
+    insert(new Recommendation(Assignment.MASTERS));
+end
+
+rule "Towarzyskość -> Tak"
+when
+    Answer(topic == Topic.SOCIAL, value == "Tak")
+then
+    insert(new Recommendation(Assignment.EXHIBITION));
+    insert(new Recommendation(Assignment.YOUTUBE_VIDEO));
+end
+
+rule "Towarzyskość -> Nie"
+when
+    Answer(topic == Topic.SOCIAL, value == "Nie")
+then
+    insert(new Recommendation(Assignment.BLOG));
+    insert(new Recommendation(Assignment.PHOTOBOOK));
+    insert(new Recommendation(Assignment.SLIDESHOW));
+end
+
+rule "Fotografować siebie -> Tak"
+when
+    Answer(topic == Topic.MYSELF, value == "Tak")
+then
+    gui.ask(new Question(Topic.SOMEONE_ELSE, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Fotografować siebie -> Nie"
+when
+    Answer(topic == Topic.MYSELF, value == "Nie")
+then
+    gui.ask(new Question(Topic.CONF_PICTURE, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Ktoś inny -> Tak"
+when
+    Answer(topic == Topic.SOMEONE_ELSE, value == "Tak")
+then
+    insert(new Recommendation(Assignment.ASK_FRIEND));
+end
+
+rule "Ktoś inny -> Nie"
+when
+    Answer(topic == Topic.SOMEONE_ELSE, value == "Nie")
+then
+    gui.ask(new Question(Topic.ARTISTIC, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Artystycznie -> Tak"
+when
+    Answer(topic == Topic.ARTISTIC, value == "Tak")
+then
+    insert(new Recommendation(Assignment.SHADOW));
+end
+
+rule "Artystycznie -> Nie"
+when
+    Answer(topic == Topic.ARTISTIC, value == "Nie")
+then
+    insert(new Recommendation(Assignment.MIRROR_SELFIE));
+end
+
+rule "Brak pewności na zdjęciach -> Tak"
+when
+    Answer(topic == Topic.CONF_PICTURE, value == "Tak")
+then
+    gui.ask(new Question(Topic.MORE_CONFIDENT, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Brak pewności na zdjęciach -> Nie"
+when
+    Answer(topic == Topic.CONF_PICTURE, value == "Nie")
+then
+    gui.ask(new Question(Topic.WHERE_WHAT, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Chcę pewności -> Tak"
+when
+    Answer(topic == Topic.MORE_CONFIDENT, value == "Tak")
+then
+    gui.ask(new Question(Topic.CONF_AREA, Arrays.asList("W sobie samym", "W swojej fotografii"), "W sobie samym", ChoiceType.RADIO));
+end
+
+rule "Chcę pewności -> Nie"
+when
+    Answer(topic == Topic.MORE_CONFIDENT, value == "Nie")
+then
+    gui.ask(new Question(Topic.CONF_NUDGE, Arrays.asList("Dobrze"), "Dobrze", ChoiceType.RADIO));
+end
+
+rule "Zachęta -> pewność"
+when
+    Answer(topic == Topic.CONF_NUDGE)
+then
+    gui.ask(new Question(Topic.CONF_AREA, Arrays.asList("W sobie samym", "W swojej fotografii"), "W sobie samym", ChoiceType.RADIO));
+end
+
+rule "Pewność w sobie"
+when
+    Answer(topic == Topic.CONF_AREA, value == "W sobie samym")
+then
+    insert(new Recommendation(Assignment.LOW_RISK_LIST));
+end
+
+rule "Pewność w fotografii"
+when
+    Answer(topic == Topic.CONF_AREA, value == "W swojej fotografii")
+then
+    gui.ask(new Question(Topic.SCARED_OF, Arrays.asList("Obcych ludzi", "Opinii innych"), "Obcych ludzi", ChoiceType.RADIO));
+end
+
+rule "Strach przed obcymi"
+when
+    Answer(topic == Topic.SCARED_OF, value == "Obcych ludzi")
+then
+    gui.ask(new Question(Topic.HEAD_FIRST, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Strach przed opiniami"
+when
+    Answer(topic == Topic.SCARED_OF, value == "Opinii innych")
+then
+    gui.ask(new Question(Topic.OPINION_FEAR, Arrays.asList("Dzielenie się zdjęciami", "Brak lajków"), "Dzielenie się zdjęciami", ChoiceType.RADIO));
+end
+
+rule "Dzielenie się"
+when
+    Answer(topic == Topic.OPINION_FEAR, value == "Dzielenie się zdjęciami")
+then
+    insert(new Recommendation(Assignment.POST_LOVED));
+end
+
+rule "Brak lajków"
+when
+    Answer(topic == Topic.OPINION_FEAR, value == "Brak lajków")
+then
+    insert(new Recommendation(Assignment.DELETE_INSTAGRAM));
+end
+
+rule "Na główkę -> Tak"
+when
+    Answer(topic == Topic.HEAD_FIRST, value == "Tak")
+then
+    gui.ask(new Question(Topic.CONVERSE, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Na główkę -> Nie"
+when
+    Answer(topic == Topic.HEAD_FIRST, value == "Nie")
+then
+    gui.ask(new Question(Topic.DISTANCE, Arrays.asList("Bliżej", "Dalej"), "Bliżej", ChoiceType.RADIO));
+end
+
+rule "Rozmowa -> Tak"
+when
+    Answer(topic == Topic.CONVERSE, value == "Tak")
+then
+    insert(new Recommendation(Assignment.ASK_STRANGERS));
+end
+
+rule "Rozmowa -> Nie"
+when
+    Answer(topic == Topic.CONVERSE, value == "Nie")
+then
+    insert(new Recommendation(Assignment.USE_FLASH));
+end
+
+rule "Dystans -> bliżej"
+when
+    Answer(topic == Topic.DISTANCE, value == "Bliżej")
+then
+    insert(new Recommendation(Assignment.VIDEO_TECHNIQUE));
+end
+
+rule "Dystans -> dalej"
+when
+    Answer(topic == Topic.DISTANCE, value == "Dalej")
+then
+    insert(new Recommendation(Assignment.FISHING_TECHNIQUE));
+end
+
+rule "Kontekst: po rozmowie lub dystansie pytamy o kolejny krok"
+when
+    Answer(topic == Topic.CONVERSE || topic == Topic.DISTANCE)
+then
+    gui.ask(new Question(Topic.NEXT_STEP, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Kolejny krok -> Tak"
+when
+    Answer(topic == Topic.NEXT_STEP, value == "Tak")
+then
+    insert(new Recommendation(Assignment.TEN_NOS));
+    insert(new Recommendation(Assignment.WORKSHOP));
+    insert(new Recommendation(Assignment.HOW_LONG));
+end
+
+rule "Kolejny krok -> Nie"
+when
+    Answer(topic == Topic.NEXT_STEP, value == "Nie")
+then
+    insert(new Recommendation(Assignment.GOOD_JOB));
+end
+
+rule "Gdzie"
+when
+    Answer(topic == Topic.WHERE_WHAT, value == "Gdzie fotografować")
+then
+    gui.ask(new Question(Topic.LEAVE_HOME, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Co"
+when
+    Answer(topic == Topic.WHERE_WHAT, value == "Co fotografować")
+then
+    gui.ask(new Question(Topic.CHALLENGE, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Wyjście z domu -> Tak"
+when
+    Answer(topic == Topic.LEAVE_HOME, value == "Tak")
+then
+    gui.ask(new Question(Topic.CLOSE_TO_HOME, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Wyjście z domu -> Nie"
+when
+    Answer(topic == Topic.LEAVE_HOME, value == "Nie")
+then
+    gui.ask(new Question(Topic.OBJECTS, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Przedmioty -> Tak"
+when
+    Answer(topic == Topic.OBJECTS, value == "Tak")
+then
+    insert(new Recommendation(Assignment.CAMERA_BAG));
+end
+
+rule "Przedmioty -> Nie"
+when
+    Answer(topic == Topic.OBJECTS, value == "Nie")
+then
+    insert(new Recommendation(Assignment.LOVED_ONES));
+end
+
+rule "Blisko domu -> Tak"
+when
+    Answer(topic == Topic.CLOSE_TO_HOME, value == "Tak")
+then
+    gui.ask(new Question(Topic.WALKING, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Blisko domu -> Nie"
+when
+    Answer(topic == Topic.CLOSE_TO_HOME, value == "Nie")
+then
+    gui.ask(new Question(Topic.OVERSEAS, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Zasięg spaceru -> Tak"
+when
+    Answer(topic == Topic.WALKING, value == "Tak")
+then
+    insert(new Recommendation(Assignment.FIVE_BLOCKS));
+end
+
+rule "Zasięg spaceru -> Nie"
+when
+    Answer(topic == Topic.WALKING, value == "Nie")
+then
+    insert(new Recommendation(Assignment.BIG_CITY));
+end
+
+rule "Za granicę -> Tak"
+when
+    Answer(topic == Topic.OVERSEAS, value == "Tak")
+then
+    insert(new Recommendation(Assignment.INTERNATIONAL));
+end
+
+rule "Za granicę -> Nie"
+when
+    Answer(topic == Topic.OVERSEAS, value == "Nie")
+then
+    insert(new Recommendation(Assignment.OUTSIDE_STATE));
+end
+
+rule "Wyzwanie -> Tak"
+when
+    Answer(topic == Topic.CHALLENGE, value == "Tak")
+then
+    gui.ask(new Question(Topic.OPPOSITE_TOPIC, Arrays.asList("Ustawienia", "Paleta kolorów", "Aparat"), "Ustawienia", ChoiceType.RADIO));
+end
+
+rule "Wyzwanie -> Nie"
+when
+    Answer(topic == Topic.CHALLENGE, value == "Nie")
+then
+    gui.ask(new Question(Topic.SHOOT_TOPIC, Arrays.asList("Zestawienia", "Elementy graficzne", "Emocje"), "Zestawienia", ChoiceType.RADIO));
+end
+
+rule "Odwrotnie: ustawienia"
+when
+    Answer(topic == Topic.OPPOSITE_TOPIC, value == "Ustawienia")
+then
+    gui.ask(new Question(Topic.FAR_DISTANCE, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Odwrotnie: paleta kolorów"
+when
+    Answer(topic == Topic.OPPOSITE_TOPIC, value == "Paleta kolorów")
+then
+    insert(new Recommendation(Assignment.NIGHT_SHOOT));
+    insert(new Recommendation(Assignment.COLOR_SWAP));
+end
+
+rule "Odwrotnie: aparat"
+when
+    Answer(topic == Topic.OPPOSITE_TOPIC, value == "Aparat")
+then
+    gui.ask(new Question(Topic.RETRO, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Zwykle z daleka -> Tak"
+when
+    Answer(topic == Topic.FAR_DISTANCE, value == "Tak")
+then
+    insert(new Recommendation(Assignment.PREFOCUS));
+end
+
+rule "Zwykle z daleka -> Nie"
+when
+    Answer(topic == Topic.FAR_DISTANCE, value == "Nie")
+then
+    insert(new Recommendation(Assignment.MACRO));
+end
+
+rule "Retro -> Tak"
+when
+    Answer(topic == Topic.RETRO, value == "Tak")
+then
+    gui.ask(new Question(Topic.PATIENT, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Retro -> Nie"
+when
+    Answer(topic == Topic.RETRO, value == "Nie")
+then
+    insert(new Recommendation(Assignment.PHONE_ONLY));
+end
+
+rule "Cierpliwość -> Tak"
+when
+    Answer(topic == Topic.PATIENT, value == "Tak")
+then
+    insert(new Recommendation(Assignment.DISPOSABLE));
+end
+
+rule "Cierpliwość -> Nie"
+when
+    Answer(topic == Topic.PATIENT, value == "Nie")
+then
+    insert(new Recommendation(Assignment.INSTAX));
+end
+
+rule "Temat: zestawienia"
+when
+    Answer(topic == Topic.SHOOT_TOPIC, value == "Zestawienia")
+then
+    gui.ask(new Question(Topic.JUXTAPOSITION, Arrays.asList("Emocje", "Fizyczność", "Kolory"), "Emocje", ChoiceType.CHECK));
+end
+
+rule "Temat: elementy graficzne"
+when
+    Answer(topic == Topic.SHOOT_TOPIC, value == "Elementy graficzne")
+then
+    gui.ask(new Question(Topic.COMPOSITION_OR_SHAPES, Arrays.asList("Kompozycja", "Kształty"), "Kompozycja", ChoiceType.RADIO));
+end
+
+rule "Temat: emocje"
+when
+    Answer(topic == Topic.SHOOT_TOPIC, value == "Emocje")
+then
+    gui.ask(new Question(Topic.FACE_OR_BODY, Arrays.asList("Twarz", "Ciało"), "Twarz", ChoiceType.RADIO));
+end
+
+rule "Zestawienie: emocje"
+when
+    Answer(topic == Topic.JUXTAPOSITION, value == "Emocje")
+then
+    insert(new Recommendation(Assignment.JUX_EMOTIONS));
+end
+
+rule "Zestawienie: fizyczność"
+when
+    Answer(topic == Topic.JUXTAPOSITION, value == "Fizyczność")
+then
+    insert(new Recommendation(Assignment.JUX_PHYSICAL));
+end
+
+rule "Zestawienie: kolory"
+when
+    Answer(topic == Topic.JUXTAPOSITION, value == "Kolory")
+then
+    insert(new Recommendation(Assignment.JUX_COLORS));
+end
+
+rule "Kompozycja"
+when
+    Answer(topic == Topic.COMPOSITION_OR_SHAPES, value == "Kompozycja")
+then
+    gui.ask(new Question(Topic.TRADITIONAL, Arrays.asList("Tak", "Nie"), "Tak", ChoiceType.RADIO));
+end
+
+rule "Kształty"
+when
+    Answer(topic == Topic.COMPOSITION_OR_SHAPES, value == "Kształty")
+then
+    insert(new Recommendation(Assignment.SQUARES));
+    insert(new Recommendation(Assignment.TRIANGLES));
+    insert(new Recommendation(Assignment.CIRCLES));
+end
+
+rule "Tradycyjne kompozycje -> Tak"
+when
+    Answer(topic == Topic.TRADITIONAL, value == "Tak")
+then
+    insert(new Recommendation(Assignment.RULE_OF_THIRDS));
+    insert(new Recommendation(Assignment.FIBONACCI));
+    insert(new Recommendation(Assignment.GOLDEN_RECT));
+end
+
+rule "Tradycyjne kompozycje -> Nie"
+when
+    Answer(topic == Topic.TRADITIONAL, value == "Nie")
+then
+    insert(new Recommendation(Assignment.CENTER_EYE));
+    insert(new Recommendation(Assignment.HIGH_LOW_ANGLE));
+    insert(new Recommendation(Assignment.DUTCH_ANGLE));
+end
+
+rule "Twarz"
+when
+    Answer(topic == Topic.FACE_OR_BODY, value == "Twarz")
+then
+    insert(new Recommendation(Assignment.FACES));
+end
+
+rule "Ciało"
+when
+    Answer(topic == Topic.FACE_OR_BODY, value == "Ciało")
+then
+    insert(new Recommendation(Assignment.BODIES));
+end
+
+rule "Wniosek: pokaż zadanie użytkownikowi"
+when
+    $r : Recommendation()
+then
+    gui.recommend($r.getAssignment().getFullName());
+end
